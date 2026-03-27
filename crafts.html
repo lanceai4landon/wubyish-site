@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Crafts | Wubyish</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&family=Sacramento&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #1a0a1a 0%, #2d1a2d 50%, #0a0a0a 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            font-family: 'Sacramento', cursive;
+            font-size: 2rem;
+            color: #FF69B4;
+            text-decoration: none;
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover { color: #FF69B4; }
+        
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        .hero-content {
+            max-width: 900px;
+        }
+        
+        .service-icon {
+            font-size: 5rem;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-family: 'Sacramento', cursive;
+            font-size: clamp(4rem, 12vw, 9rem);
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #FF69B4, #FFD700, #FF69B4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            font-weight: 300;
+            opacity: 0.9;
+            letter-spacing: 3px;
+        }
+        
+        .crafts-showcase {
+            padding: 100px 50px;
+        }
+        
+        .crafts-showcase h2 {
+            font-family: 'Sacramento', cursive;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 60px;
+            color: #FF69B4;
+        }
+        
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .craft-card {
+            background: linear-gradient(135deg, rgba(255,105,180,0.15), rgba(255,215,0,0.1));
+            border-radius: 30px;
+            padding: 50px 40px;
+            text-align: center;
+            border: 2px solid rgba(255,105,180,0.2);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .craft-card::before {
+            content: '✨';
+            position: absolute;
+            font-size: 2rem;
+            top: 20px;
+            right: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .craft-card:hover::before {
+            opacity: 1;
+        }
+        
+        .craft-card:hover {
+            transform: translateY(-10px) rotate(1deg);
+            border-color: #FF69B4;
+            box-shadow: 0 30px 60px rgba(255,105,180,0.2);
+        }
+        
+        .craft-card .icon {
+            font-size: 4rem;
+            margin-bottom: 25px;
+        }
+        
+        .craft-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .craft-card p {
+            font-weight: 300;
+            line-height: 1.8;
+            opacity: 0.85;
+        }
+        
+        .process-section {
+            padding: 120px 50px;
+            background: linear-gradient(to bottom, transparent, rgba(255,105,180,0.05));
+        }
+        
+        .process-section h2 {
+            font-family: 'Sacramento', cursive;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 80px;
+        }
+        
+        .process-timeline {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .process-timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #FF69B4, #FFD700);
+            transform: translateX(-50%);
+        }
+        
+        .process-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .process-step:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+        
+        .step-content {
+            width: 45%;
+            padding: 30px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(255,105,180,0.2);
+        }
+        
+        .step-number {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #FF69B4, #FFD700);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        .step-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .step-content p {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            line-height: 1.7;
+        }
+        
+        .materials {
+            padding: 100px 50px;
+            text-align: center;
+        }
+        
+        .materials h2 {
+            font-family: 'Sacramento', cursive;
+            font-size: 3rem;
+            margin-bottom: 50px;
+        }
+        
+        .material-icons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            font-size: 3rem;
+        }
+        
+        .material-icons span {
+            transition: transform 0.3s;
+            cursor: default;
+        }
+        
+        .material-icons span:hover {
+            transform: scale(1.3) rotate(10deg);
+        }
+        
+        .cta-section {
+            padding: 150px 50px;
+            text-align: center;
+        }
+        
+        .cta-section h2 {
+            font-family: 'Sacramento', cursive;
+            font-size: 4rem;
+            margin-bottom: 30px;
+        }
+        
+        .cta-section p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 50px;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 20px 60px;
+            background: linear-gradient(135deg, #FF69B4, #FFD700);
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(255,105,180,0.4);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 50px rgba(255,105,180,0.6);
+        }
+        
+        footer {
+            padding: 50px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .crafts-showcase, .process-section, .materials, .cta-section { padding: 60px 20px; }
+            .process-timeline::before { left: 20px; }
+            .process-step { flex-direction: column !important; }
+            .step-content { width: 100%; margin-left: 50px; }
+            .step-number { left: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="content">
+        <nav>
+            <a href="index.html" class="logo">Wubyish</a>
+            <a href="index.html" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Back to Home
+            </a>
+        </nav>
+        
+        <section class="hero">
+            <div class="hero-content">
+                <div class="service-icon">✂️</div>
+                <h1>Custom Crafts</h1>
+                <p class="tagline">Handmade with Love & Creativity</p>
+            </div>
+        </section>
+        
+        <section class="crafts-showcase">
+            <h2>What We Create</h2>
+            <div class="showcase-grid">
+                <div class="craft-card">
+                    <div class="icon">👕</div>
+                    <h3>Custom Apparel</h3>
+                    <p>Personalized t-shirts, hoodies, and accessories for your event, team, or brand.</p>
+                </div>
+                <div class="craft-card">
+                    <div class="icon">🎀</div>
+                    <h3>Event Decorations</h3>
+                    <p>Handcrafted centerpieces, banners, and decor that add a personal touch.</p>
+                </div>
+                <div class="craft-card">
+                    <div class="icon">🎁</div>
+                    <h3>Party Favors</h3>
+                    <p>Unique, handmade gifts your guests will treasure long after the party.</p>
+                </div>
+                <div class="craft-card">
+                    <div class="icon">🧵</div>
+                    <h3>Custom Sewing</h3>
+                    <p>Alterations, custom pieces, and one-of-a-kind creations brought to life.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="process-section">
+            <h2>Our Process</h2>
+            <div class="process-timeline">
+                <div class="process-step">
+                    <div class="step-content">
+                        <h3>1. Consultation</h3>
+                        <p>Share your vision with us. We'll discuss ideas, colors, and what makes your event special.</p>
+                    </div>
+                    <div class="step-number">1</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-content">
+                        <h3>2. Design</h3>
+                        <p>We create mockups and sketches for your approval before we start crafting.</p>
+                    </div>
+                    <div class="step-number">2</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-content">
+                        <h3>3. Create</h3>
+                        <p>With love and attention to detail, we bring your custom pieces to life.</p>
+                    </div>
+                    <div class="step-number">3</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-content">
+                        <h3>4. Deliver</h3>
+                        <p>Your finished creations, ready to wow your guests and make memories.</p>
+                    </div>
+                    <div class="step-number">4</div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="materials">
+            <h2>Our Materials</h2>
+            <div class="material-icons">
+                <span>🧶</span>
+                <span>🪡</span>
+                <span>✂️</span>
+                <span>📐</span>
+                <span>🎨</span>
+                <span>💎</span>
+                <span>🪻</span>
+                <span>🌸</span>
+            </div>
+        </section>
+        
+        <section class="cta-section">
+            <h2>Let's Create Together</h2>
+            <p>Have an idea? We'd love to bring it to life!</p>
+            <a href="mailto:crafts@wubyish.com" class="cta-button">Start a Project</a>
+        </section>
+        
+        <footer>
+            <p>&copy; 2026 Wubyish Crafts. Made with 💖</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Three.js - Sparkles and thread effect
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+        
+        // Sparkle particles
+        const sparkleCount = 300;
+        const positions = new Float32Array(sparkleCount * 3);
+        const colors = new Float32Array(sparkleCount * 3);
+        const sizes = new Float32Array(sparkleCount);
+        
+        const sparkleColors = [
+            [1, 0.41, 0.71],    // Pink
+            [1, 0.84, 0],       // Gold
+            [1, 1, 1],          // White
+            [0.8, 0.52, 0.8]    // Purple
+        ];
+        
+        for (let i = 0; i < sparkleCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 40;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 40;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 20 - 5;
+            
+            const color = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
+            colors[i * 3] = color[0];
+            colors[i * 3 + 1] = color[1];
+            colors[i * 3 + 2] = color[2];
+            
+            sizes[i] = Math.random() * 3 + 1;
+        }
+        
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+        
+        const material = new THREE.PointsMaterial({
+            size: 0.1,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const sparkles = new THREE.Points(geometry, material);
+        scene.add(sparkles);
+        
+        // Floating thread curves
+        for (let i = 0; i < 5; i++) {
+            const curve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, -5),
+                new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, -5),
+                new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, -5),
+                new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, -5)
+            ]);
+            
+            const threadGeometry = new THREE.TubeGeometry(curve, 50, 0.02, 8, false);
+            const threadMaterial = new THREE.MeshBasicMaterial({
+                color: Math.random() > 0.5 ? 0xFF69B4 : 0xFFD700,
+                transparent: true,
+                opacity: 0.3
+            });
+            const thread = new THREE.Mesh(threadGeometry, threadMaterial);
+            scene.add(thread);
+        }
+        
+        camera.position.z = 15;
+        
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const time = Date.now() * 0.001;
+            
+            // Twinkle effect
+            const positions = sparkles.geometry.attributes.position.array;
+            for (let i = 0; i < sparkleCount; i++) {
+                positions[i * 3 + 1] += Math.sin(time + i) * 0.005;
+            }
+            sparkles.geometry.attributes.position.needsUpdate = true;
+            
+            sparkles.rotation.y = time * 0.05;
+            
+            camera.position.x += (mouseX * 2 - camera.position.x) * 0.03;
+            camera.position.y += (-mouseY * 2 - camera.position.y) * 0.03;
+            camera.lookAt(scene.position);
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        gsap.from('.hero-content', {
+            opacity: 0,
+            y: 50,
+            duration: 1.5,
+            ease: 'power3.out'
+        });
+    </script>
+</body>
+</html>

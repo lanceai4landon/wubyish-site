@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catering | Wubyish</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 25px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+        
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 8px;
+            color: #D4AF37;
+            text-decoration: none;
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: opacity 0.3s;
+        }
+        
+        .back-link:hover { opacity: 0.6; }
+        
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.6) 100%);
+        }
+        
+        .hero-content {
+            max-width: 1000px;
+            position: relative;
+        }
+        
+        .service-icon {
+            font-size: 4rem;
+            margin-bottom: 40px;
+            opacity: 0.8;
+        }
+        
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(4rem, 12vw, 10rem);
+            font-weight: 300;
+            letter-spacing: 15px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+        
+        .tagline {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            opacity: 0.7;
+        }
+        
+        .gold-line {
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+            margin: 40px auto;
+        }
+        
+        .philosophy {
+            padding: 150px 60px;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .philosophy h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            margin-bottom: 50px;
+            color: #D4AF37;
+        }
+        
+        .philosophy p {
+            font-size: 1.1rem;
+            line-height: 2.2;
+            font-weight: 300;
+            opacity: 0.8;
+        }
+        
+        .menu-section {
+            padding: 100px 60px;
+        }
+        
+        .menu-section h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            text-align: center;
+            margin-bottom: 80px;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .menu-item {
+            aspect-ratio: 1;
+            background: #111;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(212,175,55,0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        
+        .menu-item:hover::before {
+            opacity: 1;
+        }
+        
+        .menu-item .icon {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            transition: transform 0.5s;
+        }
+        
+        .menu-item:hover .icon {
+            transform: scale(1.1);
+        }
+        
+        .menu-item h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 400;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+        
+        .menu-item p {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            line-height: 1.8;
+        }
+        
+        .experience {
+            padding: 150px 60px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px;
+            max-width: 1400px;
+            margin: 0 auto;
+            align-items: center;
+        }
+        
+        .experience-text h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 40px;
+        }
+        
+        .experience-text p {
+            font-size: 1rem;
+            line-height: 2;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        
+        .experience-visual {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .exp-card {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #1a1a1a, #0d0d0d);
+            border: 1px solid rgba(212,175,55,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+        
+        .exp-card:nth-child(2) { transform: translateY(30px); }
+        .exp-card:nth-child(3) { transform: translateY(-30px); }
+        
+        .cta-section {
+            padding: 200px 60px;
+            text-align: center;
+            background: linear-gradient(to bottom, transparent, rgba(212,175,55,0.05));
+        }
+        
+        .cta-section h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.5rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .cta-section p {
+            font-size: 1rem;
+            opacity: 0.6;
+            margin-bottom: 50px;
+            letter-spacing: 2px;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 25px 80px;
+            background: transparent;
+            color: #D4AF37;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            border: 1px solid #D4AF37;
+            transition: all 0.4s ease;
+        }
+        
+        .cta-button:hover {
+            background: #D4AF37;
+            color: #000;
+        }
+        
+        footer {
+            padding: 60px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        footer p {
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            opacity: 0.4;
+        }
+        
+        @media (max-width: 968px) {
+            nav { padding: 20px 30px; }
+            .menu-grid { grid-template-columns: 1fr 1fr; }
+            .experience { grid-template-columns: 1fr; gap: 50px; }
+            .philosophy, .menu-section, .cta-section { padding: 80px 30px; }
+        }
+        
+        @media (max-width: 600px) {
+            .menu-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="content">
+        <nav>
+            <a href="index.html" class="logo">WUBYISH</a>
+            <a href="index.html" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Return
+            </a>
+        </nav>
+        
+        <section class="hero">
+            <div class="hero-content">
+                <div class="service-icon">🍽️</div>
+                <h1>Catering</h1>
+                <div class="gold-line"></div>
+                <p class="tagline">Culinary Excellence for Every Occasion</p>
+            </div>
+        </section>
+        
+        <section class="philosophy">
+            <h2>Our Philosophy</h2>
+            <p>We believe that exceptional food is the heart of every memorable gathering. Our culinary team crafts dishes that honor tradition while embracing innovation, using only the finest ingredients to create experiences that linger long after the last bite.</p>
+        </section>
+        
+        <section class="menu-section">
+            <h2>Our Offerings</h2>
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="icon">🥗</div>
+                    <h3>Appetizers</h3>
+                    <p>Elegant starters that set the tone</p>
+                </div>
+                <div class="menu-item">
+                    <div class="icon">🍖</div>
+                    <h3>Entrées</h3>
+                    <p>Expertly crafted main courses</p>
+                </div>
+                <div class="menu-item">
+                    <div class="icon">🍰</div>
+                    <h3>Desserts</h3>
+                    <p>Sweet finales to remember</p>
+                </div>
+                <div class="menu-item">
+                    <div class="icon">🧀</div>
+                    <h3>Charcuterie</h3>
+                    <p>Artisanal boards & platters</p>
+                </div>
+                <div class="menu-item">
+                    <div class="icon">🥘</div>
+                    <h3>Soul Food</h3>
+                    <p>Comfort classics done right</p>
+                </div>
+                <div class="menu-item">
+                    <div class="icon">🌱</div>
+                    <h3>Vegan</h3>
+                    <p>Plant-based perfection</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="experience">
+            <div class="experience-text">
+                <h2>Full Service<br>Experience</h2>
+                <p>From intimate dinners to grand celebrations, we handle every detail. Our team arrives with everything needed — equipment, serveware, linens, and of course, extraordinary food.</p>
+                <p>We work closely with you to design a custom menu that reflects your vision and delights your guests.</p>
+            </div>
+            <div class="experience-visual">
+                <div class="exp-card">👨‍🍳</div>
+                <div class="exp-card">🍷</div>
+                <div class="exp-card">🕯️</div>
+                <div class="exp-card">✨</div>
+            </div>
+        </section>
+        
+        <section class="cta-section">
+            <h2>Elevate Your Event</h2>
+            <p>Let us create a culinary experience tailored to you</p>
+            <a href="mailto:catering@wubyish.com" class="cta-button">Inquire Now</a>
+        </section>
+        
+        <footer>
+            <p>&copy; 2026 Wubyish Catering</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Three.js - Elegant floating gold particles
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+        
+        // Gold dust particles
+        const particleCount = 500;
+        const positions = new Float32Array(particleCount * 3);
+        const velocities = [];
+        
+        for (let i = 0; i < particleCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 50;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 50;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 30;
+            
+            velocities.push({
+                x: (Math.random() - 0.5) * 0.01,
+                y: Math.random() * 0.02 + 0.01,
+                z: (Math.random() - 0.5) * 0.01
+            });
+        }
+        
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        
+        const material = new THREE.PointsMaterial({
+            color: 0xD4AF37,
+            size: 0.05,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+        
+        camera.position.z = 20;
+        
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const positions = particles.geometry.attributes.position.array;
+            
+            for (let i = 0; i < particleCount; i++) {
+                positions[i * 3] += velocities[i].x;
+                positions[i * 3 + 1] -= velocities[i].y;
+                positions[i * 3 + 2] += velocities[i].z;
+                
+                if (positions[i * 3 + 1] < -25) {
+                    positions[i * 3 + 1] = 25;
+                    positions[i * 3] = (Math.random() - 0.5) * 50;
+                }
+            }
+            
+            particles.geometry.attributes.position.needsUpdate = true;
+            
+            camera.position.x += (mouseX * 3 - camera.position.x) * 0.02;
+            camera.position.y += (-mouseY * 3 - camera.position.y) * 0.02;
+            camera.lookAt(scene.position);
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        gsap.from('.hero-content', {
+            opacity: 0,
+            y: 80,
+            duration: 2,
+            ease: 'power3.out'
+        });
+    </script>
+</body>
+</html>

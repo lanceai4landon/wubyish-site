@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balloon Bar | Wubyish</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #4169E1 50%, #191970 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #FFD700;
+            text-decoration: none;
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover { color: #FFD700; }
+        
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        .hero-content {
+            max-width: 900px;
+        }
+        
+        .service-icon {
+            font-size: 5rem;
+            margin-bottom: 30px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .tagline {
+            font-size: 1.3rem;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+        
+        .services-types {
+            padding: 100px 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .services-types h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        .type-card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 50px 40px;
+            text-align: center;
+            transition: all 0.4s ease;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        .type-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            background: rgba(255,255,255,0.25);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+        
+        .type-card .icon {
+            font-size: 4rem;
+            margin-bottom: 25px;
+        }
+        
+        .type-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .type-card p {
+            font-weight: 300;
+            line-height: 1.8;
+            opacity: 0.9;
+        }
+        
+        .gallery {
+            padding: 100px 50px;
+        }
+        
+        .gallery h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .gallery-item {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, rgba(255,105,180,0.4), rgba(255,215,0,0.4));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .colors-section {
+            padding: 100px 50px;
+            text-align: center;
+        }
+        
+        .colors-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+        }
+        
+        .color-palette {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        
+        .color-swatch {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .color-swatch:hover {
+            transform: scale(1.2);
+        }
+        
+        .cta-section {
+            padding: 150px 50px;
+            text-align: center;
+        }
+        
+        .cta-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 30px;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 20px 60px;
+            background: linear-gradient(135deg, #FF69B4, #FFD700);
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(255,105,180,0.4);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(255,105,180,0.6);
+        }
+        
+        footer {
+            padding: 50px;
+            text-align: center;
+            background: rgba(0,0,0,0.3);
+        }
+        
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .services-types, .gallery, .cta-section { padding: 50px 20px; }
+            .types-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="content">
+        <nav>
+            <a href="index.html" class="logo">WUBYISH</a>
+            <a href="index.html" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Back to Home
+            </a>
+        </nav>
+        
+        <section class="hero">
+            <div class="hero-content">
+                <div class="service-icon">🎈</div>
+                <h1>Balloon Bar</h1>
+                <p class="tagline">Transforming Spaces Into Celebrations</p>
+            </div>
+        </section>
+        
+        <section class="services-types">
+            <h2>Our Creations</h2>
+            <div class="types-grid">
+                <div class="type-card">
+                    <div class="icon">🌈</div>
+                    <h3>Balloon Arches</h3>
+                    <p>Stunning entrance arches that welcome guests in style. Custom colors to match any theme.</p>
+                </div>
+                <div class="type-card">
+                    <div class="icon">🎭</div>
+                    <h3>Backdrops</h3>
+                    <p>Photo-worthy balloon walls and backdrops perfect for capturing memories.</p>
+                </div>
+                <div class="type-card">
+                    <div class="icon">💐</div>
+                    <h3>Centerpieces</h3>
+                    <p>Elegant table arrangements that add pop and personality to any setting.</p>
+                </div>
+                <div class="type-card">
+                    <div class="icon">🎪</div>
+                    <h3>Full Installations</h3>
+                    <p>Complete venue transformations with ceiling cascades, columns, and more.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="colors-section">
+            <h2>Endless Color Options</h2>
+            <div class="color-palette">
+                <div class="color-swatch" style="background: #FF69B4;"></div>
+                <div class="color-swatch" style="background: #FFD700;"></div>
+                <div class="color-swatch" style="background: #FF0000;"></div>
+                <div class="color-swatch" style="background: #000000;"></div>
+                <div class="color-swatch" style="background: #FFFFFF; border: 2px solid #ccc;"></div>
+                <div class="color-swatch" style="background: #4169E1;"></div>
+                <div class="color-swatch" style="background: #32CD32;"></div>
+                <div class="color-swatch" style="background: #9370DB;"></div>
+                <div class="color-swatch" style="background: linear-gradient(135deg, #FFD700, #FF69B4);"></div>
+                <div class="color-swatch" style="background: linear-gradient(135deg, #87CEEB, #4169E1);"></div>
+            </div>
+            <p style="opacity: 0.8;">Mix and match to create your perfect palette</p>
+        </section>
+        
+        <section class="gallery">
+            <h2>Inspiration</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item">🎂</div>
+                <div class="gallery-item">👶</div>
+                <div class="gallery-item">💍</div>
+                <div class="gallery-item">🎓</div>
+                <div class="gallery-item">🎉</div>
+                <div class="gallery-item">🏢</div>
+            </div>
+        </section>
+        
+        <section class="cta-section">
+            <h2>Let's Make It Pop!</h2>
+            <a href="mailto:balloons@wubyish.com" class="cta-button">Get a Quote</a>
+        </section>
+        
+        <footer>
+            <p>&copy; 2026 Wubyish Balloon Bar. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Three.js - Floating balloons
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+        
+        // Balloon colors
+        const balloonColors = [0xFF69B4, 0xFFD700, 0xFF0000, 0x000000, 0xFFFFFF, 0x4169E1];
+        const balloons = [];
+        
+        // Create balloons (elongated spheres)
+        for (let i = 0; i < 40; i++) {
+            const geometry = new THREE.SphereGeometry(0.5, 32, 32);
+            geometry.scale(1, 1.3, 1); // Make it balloon-shaped
+            
+            const material = new THREE.MeshBasicMaterial({
+                color: balloonColors[Math.floor(Math.random() * balloonColors.length)],
+                transparent: true,
+                opacity: 0.7
+            });
+            
+            const balloon = new THREE.Mesh(geometry, material);
+            
+            balloon.position.x = (Math.random() - 0.5) * 40;
+            balloon.position.y = (Math.random() - 0.5) * 40 - 20;
+            balloon.position.z = (Math.random() - 0.5) * 20 - 10;
+            
+            balloon.userData = {
+                speed: Math.random() * 0.015 + 0.005,
+                wobbleSpeed: Math.random() * 2,
+                wobbleAmount: Math.random() * 0.3
+            };
+            
+            // Add string
+            const stringGeometry = new THREE.BufferGeometry();
+            const stringVertices = new Float32Array([
+                0, -0.65, 0,
+                0, -2, 0
+            ]);
+            stringGeometry.setAttribute('position', new THREE.BufferAttribute(stringVertices, 3));
+            const stringMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, opacity: 0.5, transparent: true });
+            const string = new THREE.Line(stringGeometry, stringMaterial);
+            balloon.add(string);
+            
+            scene.add(balloon);
+            balloons.push(balloon);
+        }
+        
+        camera.position.z = 15;
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const time = Date.now() * 0.001;
+            
+            balloons.forEach(balloon => {
+                balloon.position.y += balloon.userData.speed;
+                balloon.position.x += Math.sin(time * balloon.userData.wobbleSpeed) * balloon.userData.wobbleAmount * 0.02;
+                balloon.rotation.z = Math.sin(time * balloon.userData.wobbleSpeed) * 0.1;
+                
+                if (balloon.position.y > 25) {
+                    balloon.position.y = -25;
+                    balloon.position.x = (Math.random() - 0.5) * 40;
+                }
+            });
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        gsap.from('.hero-content', {
+            opacity: 0,
+            y: 50,
+            duration: 1.5,
+            ease: 'power3.out'
+        });
+    </script>
+</body>
+</html>

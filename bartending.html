@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bartending | Wubyish</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #1a0a0a 0%, #2d0a0a 50%, #0a0a0a 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #C41E3A;
+            text-decoration: none;
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s;
+        }
+        
+        .back-link:hover { color: #C41E3A; }
+        
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        .hero-content {
+            max-width: 900px;
+        }
+        
+        .service-icon {
+            font-size: 5rem;
+            margin-bottom: 30px;
+            filter: drop-shadow(0 0 30px rgba(196, 30, 58, 0.5));
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff, #C41E3A);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tagline {
+            font-size: 1.3rem;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+        
+        .features {
+            padding: 100px 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .features h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 60px;
+            color: #C41E3A;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+        
+        .feature-card {
+            background: rgba(196, 30, 58, 0.1);
+            border: 1px solid rgba(196, 30, 58, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            background: rgba(196, 30, 58, 0.2);
+            box-shadow: 0 20px 40px rgba(196, 30, 58, 0.2);
+        }
+        
+        .feature-card .icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .feature-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card p {
+            font-weight: 300;
+            line-height: 1.8;
+            opacity: 0.8;
+        }
+        
+        .drinks-showcase {
+            padding: 100px 50px;
+            background: linear-gradient(to bottom, transparent, rgba(196, 30, 58, 0.1));
+        }
+        
+        .drinks-showcase h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .drinks-scroll {
+            display: flex;
+            gap: 30px;
+            overflow-x: auto;
+            padding: 20px;
+            scroll-snap-type: x mandatory;
+        }
+        
+        .drink-card {
+            min-width: 280px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            scroll-snap-align: start;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .drink-card .emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .drink-card h4 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .drink-card p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        .cta-section {
+            padding: 150px 50px;
+            text-align: center;
+        }
+        
+        .cta-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 30px;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 20px 60px;
+            background: #C41E3A;
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(196, 30, 58, 0.4);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(196, 30, 58, 0.6);
+        }
+        
+        footer {
+            padding: 50px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .features, .drinks-showcase, .cta-section { padding: 50px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div class="content">
+        <nav>
+            <a href="index.html" class="logo">WUBYISH</a>
+            <a href="index.html" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Back to Home
+            </a>
+        </nav>
+        
+        <section class="hero">
+            <div class="hero-content">
+                <div class="service-icon">🍸</div>
+                <h1>Bartending</h1>
+                <p class="tagline">Premium Mobile Bar Experiences</p>
+            </div>
+        </section>
+        
+        <section class="features">
+            <h2>What We Offer</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="icon">🥃</div>
+                    <h3>Signature Cocktails</h3>
+                    <p>Custom drink menus crafted specifically for your event. From classic favorites to unique creations.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">👨‍🍳</div>
+                    <h3>Professional Mixologists</h3>
+                    <p>Experienced bartenders who bring flair, expertise, and entertainment to every pour.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🎪</div>
+                    <h3>Full Bar Setup</h3>
+                    <p>We bring everything - bar equipment, glassware, garnishes, and all the tools of the trade.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🍹</div>
+                    <h3>Mocktail Options</h3>
+                    <p>Delicious non-alcoholic alternatives so everyone can join the celebration.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="drinks-showcase">
+            <h2>Popular Creations</h2>
+            <div class="drinks-scroll">
+                <div class="drink-card">
+                    <div class="emoji">🍹</div>
+                    <h4>Tropical Sunset</h4>
+                    <p>Rum, passion fruit, orange, grenadine</p>
+                </div>
+                <div class="drink-card">
+                    <div class="emoji">🍸</div>
+                    <h4>Velvet Kiss</h4>
+                    <p>Vodka, elderflower, champagne, rose</p>
+                </div>
+                <div class="drink-card">
+                    <div class="emoji">🥃</div>
+                    <h4>Smoky Old Fashioned</h4>
+                    <p>Bourbon, maple, aromatic bitters</p>
+                </div>
+                <div class="drink-card">
+                    <div class="emoji">🍋</div>
+                    <h4>Garden Fresh</h4>
+                    <p>Gin, cucumber, basil, citrus</p>
+                </div>
+                <div class="drink-card">
+                    <div class="emoji">🫐</div>
+                    <h4>Berry Bliss</h4>
+                    <p>Vodka, mixed berries, lavender</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="cta-section">
+            <h2>Ready to Raise the Bar?</h2>
+            <a href="mailto:bartending@wubyish.com" class="cta-button">Book Now</a>
+        </section>
+        
+        <footer>
+            <p>&copy; 2026 Wubyish Bartending. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Three.js - Liquid bubbles effect
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+        
+        // Create bubbles
+        const bubbles = [];
+        
+        for (let i = 0; i < 100; i++) {
+            const size = Math.random() * 0.3 + 0.05;
+            const geometry = new THREE.SphereGeometry(size, 16, 16);
+            const material = new THREE.MeshBasicMaterial({
+                color: Math.random() > 0.5 ? 0xC41E3A : 0xff6b6b,
+                transparent: true,
+                opacity: Math.random() * 0.4 + 0.1
+            });
+            const bubble = new THREE.Mesh(geometry, material);
+            
+            bubble.position.x = (Math.random() - 0.5) * 30;
+            bubble.position.y = (Math.random() - 0.5) * 30 - 15;
+            bubble.position.z = (Math.random() - 0.5) * 20 - 5;
+            
+            bubble.userData = {
+                speed: Math.random() * 0.02 + 0.005,
+                wobbleSpeed: Math.random() * 0.05,
+                wobbleAmount: Math.random() * 0.5
+            };
+            
+            scene.add(bubble);
+            bubbles.push(bubble);
+        }
+        
+        camera.position.z = 10;
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const time = Date.now() * 0.001;
+            
+            bubbles.forEach(bubble => {
+                bubble.position.y += bubble.userData.speed;
+                bubble.position.x += Math.sin(time * bubble.userData.wobbleSpeed) * bubble.userData.wobbleAmount * 0.01;
+                
+                if (bubble.position.y > 15) {
+                    bubble.position.y = -15;
+                    bubble.position.x = (Math.random() - 0.5) * 30;
+                }
+            });
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Scroll animations
+        gsap.from('.hero-content', {
+            opacity: 0,
+            y: 50,
+            duration: 1.5,
+            ease: 'power3.out'
+        });
+    </script>
+</body>
+</html>

@@ -3,80 +3,626 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wubyish | Event Planning & Party Services</title>
+    <title>Wubyish | Where Every Event Becomes Unforgettable</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bartending: #C41E3A;
+            --balloon: #87CEEB;
+            --catering: #2C2C2C;
+            --crafts: #FF69B4;
+        }
+        
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            background: #0a0a0a;
+            color: white;
+        }
+        
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+        
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            padding: 5px 0;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero {
+            height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            flex-direction: column;
             text-align: center;
-            padding: 20px;
+            padding: 0 20px;
         }
-        .container {
-            max-width: 600px;
+        
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(50px);
         }
-        h1 {
-            font-size: 3.5rem;
-            margin-bottom: 1rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        
+        .hero .tagline {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(30px);
         }
-        .tagline {
-            font-size: 1.5rem;
-            margin-bottom: 2rem;
-            opacity: 0.9;
-        }
-        .services {
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
             display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 2rem;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
         }
-        .service {
-            background: rgba(255,255,255,0.2);
-            padding: 12px 24px;
-            border-radius: 50px;
-            backdrop-filter: blur(10px);
-            font-size: 1rem;
+        
+        .scroll-indicator span {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
         }
-        .coming-soon {
-            font-size: 1.25rem;
-            padding: 20px 40px;
-            background: white;
-            color: #764ba2;
-            border: none;
-            border-radius: 50px;
-            font-weight: bold;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        
+        .scroll-line {
+            width: 1px;
+            height: 60px;
+            background: linear-gradient(to bottom, white, transparent);
+            animation: scrollPulse 2s infinite;
         }
-        .contact {
-            margin-top: 2rem;
+        
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 1; transform: scaleY(1); }
+            50% { opacity: 0.5; transform: scaleY(0.8); }
+        }
+        
+        /* Services Grid */
+        .services-section {
+            min-height: 100vh;
+            padding: 100px 50px;
+        }
+        
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 80px;
+        }
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .service-card {
+            position: relative;
+            height: 70vh;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .service-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .service-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,0.8));
+            z-index: 1;
+        }
+        
+        .service-card.bartending {
+            background: linear-gradient(135deg, var(--bartending), #8B0000);
+        }
+        
+        .service-card.balloon {
+            background: linear-gradient(135deg, var(--balloon), #4169E1);
+        }
+        
+        .service-card.catering {
+            background: linear-gradient(135deg, var(--catering), #1a1a1a);
+        }
+        
+        .service-card.crafts {
+            background: linear-gradient(135deg, var(--crafts), #FF1493);
+        }
+        
+        .service-content {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            right: 40px;
+            z-index: 2;
+        }
+        
+        .service-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .service-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .service-desc {
+            font-weight: 300;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        
+        .service-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .service-card:hover .service-link {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .service-link svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .service-link:hover svg {
+            transform: translateX(5px);
+        }
+        
+        /* Floating particles on cards */
+        .particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-100px) rotate(180deg); }
+        }
+        
+        /* About Section */
+        .about-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 100px 50px;
+            background: linear-gradient(to bottom, transparent, rgba(196, 30, 58, 0.1));
+        }
+        
+        .about-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        
+        .about-text h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 30px;
+        }
+        
+        .about-text p {
+            font-weight: 300;
+            line-height: 2;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .about-image {
+            position: relative;
+        }
+        
+        .about-image img {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+        
+        /* Contact Section */
+        .contact-section {
+            padding: 150px 50px;
+            text-align: center;
+        }
+        
+        .contact-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            margin-bottom: 30px;
+        }
+        
+        .contact-section p {
+            font-size: 1.2rem;
+            font-weight: 300;
+            margin-bottom: 50px;
             opacity: 0.8;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 20px 60px;
+            background: linear-gradient(135deg, var(--bartending), #FF69B4);
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(196, 30, 58, 0.4);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(196, 30, 58, 0.6);
+        }
+        
+        /* Footer */
+        footer {
+            padding: 50px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        footer p {
+            font-size: 0.9rem;
+            opacity: 0.6;
+        }
+        
+        /* Mobile */
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .nav-links { display: none; }
+            .services-grid { grid-template-columns: 1fr; }
+            .about-content { grid-template-columns: 1fr; }
+            .service-card { height: 50vh; }
+            .services-section, .about-section, .contact-section { padding: 50px 20px; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🎈 Wubyish</h1>
-        <p class="tagline">Your Party. Our Passion.</p>
+    <div id="canvas-container"></div>
+    
+    <div class="content">
+        <nav>
+            <div class="logo">WUBYISH</div>
+            <ul class="nav-links">
+                <li><a href="#services">Services</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
         
-        <div class="services">
-            <span class="service">🍸 Bartending</span>
-            <span class="service">🎈 Balloon Services</span>
-            <span class="service">🎉 Event Planning</span>
-            <span class="service">🍽️ Catering</span>
-        </div>
+        <section class="hero">
+            <h1>Wubyish</h1>
+            <p class="tagline">Where Every Event Becomes Unforgettable</p>
+            <div class="scroll-indicator">
+                <span>Scroll</span>
+                <div class="scroll-line"></div>
+            </div>
+        </section>
         
-        <div class="coming-soon">✨ Full Site Coming Soon ✨</div>
+        <section class="services-section" id="services">
+            <h2 class="section-title">Our Services</h2>
+            <div class="services-grid">
+                <a href="bartending.html" class="service-card bartending">
+                    <div class="particles">
+                        <div class="particle" style="width:10px;height:10px;background:#fff;top:20%;left:20%;animation-delay:0s;"></div>
+                        <div class="particle" style="width:15px;height:15px;background:#fff;top:60%;left:70%;animation-delay:2s;"></div>
+                        <div class="particle" style="width:8px;height:8px;background:#fff;top:80%;left:30%;animation-delay:4s;"></div>
+                    </div>
+                    <div class="service-content">
+                        <div class="service-icon">🍸</div>
+                        <h3 class="service-title">Bartending</h3>
+                        <p class="service-desc">Premium mobile bartending services. Signature cocktails, professional mixologists, and unforgettable experiences.</p>
+                        <span class="service-link">
+                            Explore
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+                
+                <a href="balloons.html" class="service-card balloon">
+                    <div class="particles">
+                        <div class="particle" style="width:20px;height:20px;background:rgba(255,105,180,0.5);top:30%;left:40%;animation-delay:1s;border-radius:50%;"></div>
+                        <div class="particle" style="width:25px;height:25px;background:rgba(255,215,0,0.5);top:50%;left:60%;animation-delay:3s;border-radius:50%;"></div>
+                        <div class="particle" style="width:18px;height:18px;background:rgba(255,0,0,0.5);top:70%;left:25%;animation-delay:5s;border-radius:50%;"></div>
+                    </div>
+                    <div class="service-content">
+                        <div class="service-icon">🎈</div>
+                        <h3 class="service-title">Balloon Bar</h3>
+                        <p class="service-desc">Stunning balloon installations, arches, and custom designs that transform any space into a celebration.</p>
+                        <span class="service-link">
+                            Explore
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+                
+                <a href="catering.html" class="service-card catering">
+                    <div class="particles">
+                        <div class="particle" style="width:12px;height:12px;background:rgba(255,215,0,0.4);top:25%;left:50%;animation-delay:0.5s;"></div>
+                        <div class="particle" style="width:10px;height:10px;background:rgba(255,255,255,0.3);top:55%;left:75%;animation-delay:2.5s;"></div>
+                    </div>
+                    <div class="service-content">
+                        <div class="service-icon">🍽️</div>
+                        <h3 class="service-title">Catering</h3>
+                        <p class="service-desc">Delicious cuisine for every occasion. From intimate gatherings to grand celebrations, we serve excellence.</p>
+                        <span class="service-link">
+                            Explore
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+                
+                <a href="crafts.html" class="service-card crafts">
+                    <div class="particles">
+                        <div class="particle" style="width:8px;height:8px;background:rgba(255,255,255,0.5);top:35%;left:35%;animation-delay:1.5s;"></div>
+                        <div class="particle" style="width:12px;height:12px;background:rgba(255,105,180,0.6);top:65%;left:55%;animation-delay:3.5s;"></div>
+                        <div class="particle" style="width:6px;height:6px;background:rgba(255,215,0,0.5);top:45%;left:80%;animation-delay:5.5s;"></div>
+                    </div>
+                    <div class="service-content">
+                        <div class="service-icon">✂️</div>
+                        <h3 class="service-title">Custom Crafts</h3>
+                        <p class="service-desc">Handcrafted decorations, custom apparel, and bespoke creations that add a personal touch to your event.</p>
+                        <span class="service-link">
+                            Explore
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </section>
         
-        <p class="contact">
-            <br>Questions? We'd love to hear from you!
-        </p>
+        <section class="about-section" id="about">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>Your Party.<br>Our Passion.</h2>
+                    <p>At Wubyish, we believe every celebration deserves to be extraordinary. From the first toast to the last dance, we craft experiences that leave lasting impressions.</p>
+                    <p>With expertise spanning bartending, balloon artistry, catering, and custom crafts, we're your one-stop destination for events that truly stand out.</p>
+                </div>
+                <div class="about-image">
+                    <img src="mascot.jpg" alt="Wubyish" style="object-fit: cover;">
+                </div>
+            </div>
+        </section>
+        
+        <section class="contact-section" id="contact">
+            <h2>Let's Create Magic</h2>
+            <p>Ready to make your next event unforgettable?</p>
+            <a href="mailto:hello@wubyish.com" class="cta-button">Get In Touch</a>
+        </section>
+        
+        <footer>
+            <p>&copy; 2026 Wubyish. All rights reserved.</p>
+        </footer>
     </div>
+    
+    <script>
+        // Three.js Background
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+        
+        // Create floating spheres
+        const spheres = [];
+        const colors = [0xC41E3A, 0x87CEEB, 0xFF69B4, 0xFFD700];
+        
+        for (let i = 0; i < 50; i++) {
+            const geometry = new THREE.SphereGeometry(Math.random() * 0.5 + 0.1, 32, 32);
+            const material = new THREE.MeshBasicMaterial({
+                color: colors[Math.floor(Math.random() * colors.length)],
+                transparent: true,
+                opacity: 0.3
+            });
+            const sphere = new THREE.Mesh(geometry, material);
+            
+            sphere.position.x = (Math.random() - 0.5) * 20;
+            sphere.position.y = (Math.random() - 0.5) * 20;
+            sphere.position.z = (Math.random() - 0.5) * 20;
+            
+            sphere.userData = {
+                originalY: sphere.position.y,
+                speed: Math.random() * 0.5 + 0.5,
+                amplitude: Math.random() * 2 + 1
+            };
+            
+            scene.add(sphere);
+            spheres.push(sphere);
+        }
+        
+        camera.position.z = 10;
+        
+        // Mouse interaction
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const time = Date.now() * 0.001;
+            
+            spheres.forEach(sphere => {
+                sphere.position.y = sphere.userData.originalY + 
+                    Math.sin(time * sphere.userData.speed) * sphere.userData.amplitude;
+                sphere.rotation.x += 0.01;
+                sphere.rotation.y += 0.01;
+            });
+            
+            camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 2 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // GSAP Animations
+        gsap.to('.hero h1', {
+            opacity: 1,
+            y: 0,
+            duration: 1.5,
+            ease: 'power3.out',
+            delay: 0.5
+        });
+        
+        gsap.to('.hero .tagline', {
+            opacity: 1,
+            y: 0,
+            duration: 1.5,
+            ease: 'power3.out',
+            delay: 0.8
+        });
+        
+        gsap.to('.scroll-indicator', {
+            opacity: 1,
+            duration: 1,
+            delay: 1.5
+        });
+        
+        // Scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('.service-card, .about-content').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(50px)';
+            el.style.transition = 'all 0.8s cubic-bezier(0.23, 1, 0.32, 1)';
+            observer.observe(el);
+        });
+    </script>
 </body>
 </html>
